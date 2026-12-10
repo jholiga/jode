@@ -27,6 +27,7 @@ import type * as ThreadManagement from "../../../orchestration-v2/ThreadManageme
 import * as ThreadMessageIntake from "../../../orchestration-v2/ThreadMessageIntake.ts";
 import * as ThreadSearch from "../../../orchestration-v2/ThreadSearch.ts";
 import * as ScheduledTasks from "../../../scheduledTasks/ScheduledTaskService.ts";
+import * as AsyncQuestionService from "../../../asyncQuestions/AsyncQuestionService.ts";
 import { queuedRunsInDeliveryOrder } from "../../../orchestration-v2/QueuedRunOrder.ts";
 import { rejectionText } from "../../../orchestration-v2/runOutput.ts";
 import { ThreadToolkit } from "./tools.ts";
@@ -351,6 +352,51 @@ export const layer = McpToolAccess.toLayer(ThreadToolkit, {
               : unavailable(),
           ),
         );
+    }),
+  ),
+  jode_ask_question: McpToolAccess.readsAsCaller((input) =>
+    Effect.gen(function* () {
+      const scope = yield* McpInvocationContext.McpInvocationContext;
+      const caller = yield* McpInvocationContext.requireThreadScope(scope, "jode_ask_question");
+      const asyncQuestions = yield* AsyncQuestionService.AsyncQuestionService;
+      const created = yield* asyncQuestions
+        .ask({
+          threadId: caller.thread.threadId,
+          header: input.header,
+          question: input.question,
+          context: input.context,
+          options: input.options,
+          multiSelect: input.multiSelect,
+          allowCustomAnswer: input.allowCustomAnswer,
+          priority: input.priority,
+        })
+        .pipe(
+          Effect.mapError(
+            (error) =>
+              new OrchestratorMcpFailure({
+                code: "orchestration_error",
+                message: error.message,
+              }),
+          ),
+        );
+      return { questionId: created.id, status: "queued" as const };
+    }),
+  ),
+  jode_check_questions: McpToolAccess.readsAsCaller(() =>
+    Effect.gen(function* () {
+      const scope = yield* McpInvocationContext.McpInvocationContext;
+      const caller = yield* McpInvocationContext.requireThreadScope(scope, "jode_check_questions");
+      const asyncQuestions = yield* AsyncQuestionService.AsyncQuestionService;
+      const questions = yield* asyncQuestions.listForThread(caller.thread.threadId).pipe(
+        Effect.mapError(
+          (error) =>
+            new OrchestratorMcpFailure({
+              code: "orchestration_error",
+              message: error.message,
+            }),
+        ),
+      );
+      return { questions };
     }),
   ),
   t3_queue: McpToolAccess.either(

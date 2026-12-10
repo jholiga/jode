@@ -489,6 +489,14 @@ import {
 import { SecretRequestAnswerInput, SecretRequestError } from "./secretRequest.ts";
 import { AgentFeedbackAnswerInput, AgentFeedbackRequestError } from "./agentFeedback.ts";
 import {
+  AsyncQuestionAnswerInput,
+  AsyncQuestionDismissInput,
+  AsyncQuestionError,
+  AsyncQuestionListInput,
+  AsyncQuestionListResult,
+  AsyncQuestionMutationResult,
+} from "./asyncQuestion.ts";
+import {
   ProjectCloneActionInput,
   ProjectCloneActionResult,
   ProjectCloneListEvent,
@@ -693,6 +701,9 @@ export const WS_METHODS = {
   workflowsDeleteDefinition: "workflows.deleteDefinition",
 
   scheduledTasksSubscribe: "scheduledTasks.subscribe",
+  asyncQuestionsSubscribe: "asyncQuestions.subscribe",
+  asyncQuestionsAnswer: "asyncQuestions.answer",
+  asyncQuestionsDismiss: "asyncQuestions.dismiss",
   scheduledTasksUpsert: "scheduledTasks.upsert",
   scheduledTasksSetEnabled: "scheduledTasks.setEnabled",
   scheduledTasksDelete: "scheduledTasks.delete",
@@ -2609,6 +2620,25 @@ const WsScheduledTasksSubscribeRpc = Rpc.make(WS_METHODS.scheduledTasksSubscribe
   stream: true,
 });
 
+const WsAsyncQuestionsSubscribeRpc = Rpc.make(WS_METHODS.asyncQuestionsSubscribe, {
+  payload: AsyncQuestionListInput,
+  success: AsyncQuestionListResult,
+  error: Schema.Union([AsyncQuestionError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
+const WsAsyncQuestionsAnswerRpc = Rpc.make(WS_METHODS.asyncQuestionsAnswer, {
+  payload: AsyncQuestionAnswerInput,
+  success: AsyncQuestionMutationResult,
+  error: Schema.Union([AsyncQuestionError, EnvironmentAuthorizationError]),
+});
+
+const WsAsyncQuestionsDismissRpc = Rpc.make(WS_METHODS.asyncQuestionsDismiss, {
+  payload: AsyncQuestionDismissInput,
+  success: AsyncQuestionMutationResult,
+  error: Schema.Union([AsyncQuestionError, EnvironmentAuthorizationError]),
+});
+
 const WsScheduledTasksUpsertRpc = Rpc.make(WS_METHODS.scheduledTasksUpsert, {
   payload: ScheduledTaskUpsertInput,
   success: ScheduledTaskMutationResult,
@@ -2795,6 +2825,9 @@ export const WsRpcGroup = RpcGroup.make(
   WsWorkflowsSaveDefinitionRpc,
   WsWorkflowsDeleteDefinitionRpc,
   WsScheduledTasksSubscribeRpc,
+  WsAsyncQuestionsSubscribeRpc,
+  WsAsyncQuestionsAnswerRpc,
+  WsAsyncQuestionsDismissRpc,
   WsScheduledTasksUpsertRpc,
   WsScheduledTasksSetEnabledRpc,
   WsScheduledTasksDeleteRpc,

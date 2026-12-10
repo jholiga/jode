@@ -16,6 +16,10 @@ import {
   OrchestratorMcpFailure,
   OrchestratorMcpModelSelection,
   OrchestrationV2DispatchCommandResult,
+  AsyncQuestion,
+  AsyncQuestionId,
+  AsyncQuestionOption,
+  AsyncQuestionPriority,
   ThreadGroup,
   ThreadId,
   RunId,
@@ -30,6 +34,7 @@ import { McpSchema, Tool, Toolkit } from "effect/ai";
 import * as ThreadSearch from "../../../orchestration-v2/ThreadSearch.ts";
 import * as ProviderRegistry from "../../../provider/ProviderRegistry.ts";
 import * as ScheduledTaskService from "../../../scheduledTasks/ScheduledTaskService.ts";
+import * as AsyncQuestionService from "../../../asyncQuestions/AsyncQuestionService.ts";
 import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 
@@ -275,6 +280,63 @@ const SubmitOutputTool = Tool.make("t3_submit_output", {
   .annotate(Tool.Destructive, false)
   .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
 
+const AskAsyncQuestionTool = Tool.make("jode_ask_question", {
+  description:
+    'Ask the user a non-blocking question in the persistent Questions panel without pausing your turn. Use this freely whenever clarifying a preference, edge case, or design choice would improve your work: this returns immediately with `{ questionId, status: "queued" }` so you and any subagents can keep making progress. When the user answers at their convenience, their response is automatically steered into your thread. You may briefly mention in chat that you added a question to the Questions panel.',
+  parameters: Schema.Struct({
+    header: TrimmedNonEmptyString.annotate({
+      description: "Short topic label (e.g. 'Auth strategy' or 'Color palette').",
+    }),
+    question: TrimmedNonEmptyString.annotate({
+      description: "Clear, concise question for the user. Supports Markdown.",
+    }),
+    context: Schema.optional(Schema.String).annotate({
+      description:
+        "Optional brief background or trade-off summary to help the user decide quickly.",
+    }),
+    options: Schema.optional(Schema.Array(AsyncQuestionOption)).annotate({
+      description:
+        "Optional quick-pick choices. Users can also type a custom answer unless disabled.",
+    }),
+    multiSelect: Schema.optional(Schema.Boolean),
+    allowCustomAnswer: Schema.optional(Schema.Boolean),
+    priority: Schema.optional(AsyncQuestionPriority),
+  }),
+  success: Schema.Struct({
+    questionId: AsyncQuestionId,
+    status: Schema.Literal("queued"),
+  }),
+  failure: OrchestratorMcpFailure,
+  failureMode: "return" as const,
+  dependencies: [
+    McpInvocationContext.McpInvocationContext,
+    AsyncQuestionService.AsyncQuestionService,
+  ],
+})
+  .annotate(Tool.Title, "Ask a non-blocking question")
+  .annotate(Tool.Readonly, true)
+  .annotate(Tool.Destructive, false)
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
+
+const CheckAsyncQuestionsTool = Tool.make("jode_check_questions", {
+  description:
+    "Check open and answered non-blocking questions previously asked from this thread in the Questions panel.",
+  parameters: Schema.Struct({}),
+  success: Schema.Struct({
+    questions: Schema.Array(AsyncQuestion),
+  }),
+  failure: OrchestratorMcpFailure,
+  failureMode: "return" as const,
+  dependencies: [
+    McpInvocationContext.McpInvocationContext,
+    AsyncQuestionService.AsyncQuestionService,
+  ],
+})
+  .annotate(Tool.Title, "Check non-blocking questions")
+  .annotate(Tool.Readonly, true)
+  .annotate(Tool.Destructive, false)
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
+
 export const ThreadToolkit = Toolkit.make(
   ScheduledTaskRunTool,
   ThreadSearchTool,
@@ -285,4 +347,6 @@ export const ThreadToolkit = Toolkit.make(
   PendingRequestTool,
   QueueTool,
   SubmitOutputTool,
+  AskAsyncQuestionTool,
+  CheckAsyncQuestionsTool,
 );

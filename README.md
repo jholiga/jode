@@ -1,31 +1,18 @@
-<p align="center">
-  <a href="https://t3.codes">
-    <img src="./assets/prod/t3-black-web-icon-192x192.png" width="80" height="80" alt="T3 Code logo" />
-  </a>
-</p>
+<h1 align="center">Jode</h1>
 
-<h1 align="center">T3 Code</h1>
+<p align="center">A personal, unofficial fork of <a href="https://github.com/pingdotgg/t3code">T3 Code</a> (MIT licensed, not affiliated with or endorsed by T3 Tools, Inc.).</p>
 
-<p align="center">The open-source control plane for coding agents.</p>
+## What Jode adds
 
-<p align="center">
-  <a href="https://t3.codes/download"><strong>Download</strong></a> ·
-  <a href="https://apps.apple.com/us/app/t3-code-remote-claude-more/id6787819824">iOS</a> ·
-  <a href="https://play.google.com/store/apps/details?id=com.t3tools.t3code">Android</a> ·
-  <a href="https://app.t3.codes">Web</a> ·
-  <a href="./docs/README.md">Docs</a> ·
-  <a href="https://discord.gg/jn4EGJjrvv">Discord</a>
-</p>
+- **Persistent Non-Blocking Questions Drawer (`Cmd/Ctrl+Shift+Q`)**: A dedicated, resizable right-edge drawer that stays mounted across threads and environments. When agents ask questions, a high-contrast badge lights up in the top-right corner and a toast lets you jump straight in.
+- **Non-blocking agent question MCP tools (`jode_ask_question`, `jode_check_questions`)**: Agents can ask clarifying questions without pausing their turn or blocking subagents. Answers are automatically steered into active turns (or queued if idle).
+- **1-Paste Cloud VPS Bootstrap ([`docs/user/remote-vps.md`](./docs/user/remote-vps.md))**: Cloud-agnostic bootstrap script ([`scripts/vps-bootstrap.sh`](./scripts/vps-bootstrap.sh)) for Hetzner Cloud, DigitalOcean, Vultr, Linode, or AWS EC2, paired with built-in SSH, Tailscale HTTPS, and linked-environment thread handoff.
 
-<p align="center">
-  <a href="https://t3.codes">
-    <img src="./.github/readme/hero.webp" width="100%" alt="T3 Code on desktop with a finished Claude thread, next to the phone app asking to approve a command from Codex" />
-  </a>
-</p>
+---
 
-T3 Code runs the coding agents on your machine and gives them one fast interface. Start a thread at your desk, then approve the next step from your phone.
+Upstream control plane features inherited from T3 Code:
 
-It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, Muse Code, fx, and any [ACP](./docs/user/providers-acp.md) agent. If an agent is set up on your computer, T3 Code can control it.
+Jode runs coding agents on your machine or remote VPS and gives them one fast interface. It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, Muse Code, fx, and any [ACP](./docs/user/providers-acp.md) agent.
 
 ## What you get
 
