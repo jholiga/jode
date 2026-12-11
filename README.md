@@ -1,110 +1,85 @@
-<h1 align="center">Jode</h1>
+# Jode
 
-<p align="center">A personal, unofficial fork of <a href="https://github.com/pingdotgg/t3code">T3 Code</a> (MIT licensed, not affiliated with or endorsed by T3 Tools, Inc.).</p>
+A customized, personal fork of [T3 Code](https://github.com/pingdotgg/t3code) — an open-source control plane for coding agents (Claude Code, Codex, OpenCode, Cursor, Grok Build, Kiro, Pi, and any ACP agent).
 
-## What Jode adds
+> **Notice:** Jode is an unofficial, independent fork licensed under MIT and is not affiliated with or endorsed by T3 Tools, Inc.
 
-- **Persistent Non-Blocking Questions Drawer (`Cmd/Ctrl+Shift+Q`)**: A dedicated, resizable right-edge drawer that stays mounted across threads and environments. When agents ask questions, a high-contrast badge lights up in the top-right corner and a toast lets you jump straight in.
-- **Non-blocking agent question MCP tools (`jode_ask_question`, `jode_check_questions`)**: Agents can ask clarifying questions without pausing their turn or blocking subagents. Answers are automatically steered into active turns (or queued if idle).
-- **1-Paste Cloud VPS Bootstrap ([`docs/user/remote-vps.md`](./docs/user/remote-vps.md))**: Cloud-agnostic bootstrap script ([`scripts/vps-bootstrap.sh`](./scripts/vps-bootstrap.sh)) for Hetzner Cloud, DigitalOcean, Vultr, Linode, or AWS EC2, paired with built-in SSH, Tailscale HTTPS, and linked-environment thread handoff.
+## Custom Features in Jode
 
----
+- **Persistent Non-Blocking Questions Drawer (`Cmd/Ctrl+Shift+Q`)**: A dedicated, resizable right-edge drawer that stays mounted across threads and environments. Stays closed out of the way, lights up with a high-contrast badge + toast when questions arrive, and surfaces both non-blocking async questions (`Working`) and blocking provider prompts (`Waiting`) with `Open` / `History` tabs.
+- **Non-blocking Agent Question MCP Tools (`jode_ask_question`, `jode_check_questions`)**: Agents can queue clarifying questions without pausing their turn or blocking subagents. Answering automatically steers into an active turn (or queues/starts a turn if idle).
+- **1-Paste Remote VPS Bootstrap**: Cloud-agnostic setup script ([`scripts/vps-bootstrap.sh`](./scripts/vps-bootstrap.sh)) and guide ([`docs/user/remote-vps.md`](./docs/user/remote-vps.md)) for Hetzner Cloud, DigitalOcean, Vultr, Linode, or AWS EC2.
 
-Upstream control plane features inherited from T3 Code:
+## Quick Start (Run From Source)
 
-Jode runs coding agents on your machine or remote VPS and gives them one fast interface. It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, Muse Code, fx, and any [ACP](./docs/user/providers-acp.md) agent.
+### 1. Prerequisites
 
-## What you get
+Install [Vite+](https://viteplus.dev/guide/) (`vp`, which manages the pinned Node version from `package.json`), or use `pnpm`:
 
-- **Your subscriptions.** T3 Code does not resell tokens. It drives the agents you are already signed in to.
-- **Every agent in one place.** Change models in the middle of a thread. Let Claude hand a task to Codex.
-- **Desktop, web, and phone.** One server, and every client shows the same threads. There are apps for iOS and Android.
-- **Remote ready.** Run agents on any machine. Connect over your local network, Tailscale, or [T3 Connect](./docs/user/remote-access.md).
-- **Git built in.** Each thread can work in its own worktree. Review the diff, then commit, push, and open a pull request with one button.
-- **Fast.** Performance is a feature here. We measure it, and we treat a dropped frame as a bug.
-- **Open.** Source code is MIT licensed. If you don't like something, fork it under your own branding (see [Trademarks and forks](#trademarks-and-forks)).
-
-## Install
-
-### Desktop app
-
-[Download T3 Code](https://t3.codes/download) for macOS, Windows, or Linux. You can also use a package manager:
-
-| Platform       | Command                                                              |
-| -------------- | -------------------------------------------------------------------- |
-| macOS          | `brew install --cask t3-code`                                        |
-| Windows        | `winget install T3Tools.T3Code` or `scoop install extras/t3code`     |
-| Arch Linux     | `yay -S t3code-bin`                                                  |
-| Nix            | `nix profile add github:NixOS/nixpkgs/nixos-unstable#t3code`         |
-| Debian, Ubuntu | `.deb` from [Releases](https://github.com/pingdotgg/t3code/releases) |
-
-If you haven't added the Extras bucket, run `scoop bucket add extras` before installing with Scoop.
-
-### Command line
-
-This installs the `t3` command. Run `t3` to start the server and open the web app.
-
-```bash
-curl -fsSL https://t3.codes/install.sh | sh
+```sh
+curl -fsSL https://vite.plus | bash
 ```
 
-On Windows, in PowerShell:
+You also need at least one coding agent CLI installed and signed in on your machine (for example, `claude auth login` for Claude Code or `codex login` for Codex CLI).
 
-```powershell
-irm https://t3.codes/install.ps1 | iex
+### 2. Clone & Install
+
+```sh
+git clone https://github.com/jholiga/jode.git
+cd jode
+vp i        # or: pnpm install
 ```
 
-To try it once without an install, run `npx t3@latest`.
+### 3. Run Locally
 
-### Phone
+**Web UI + Server (recommended for day-to-day use):**
 
-Get the app from the [App Store](https://apps.apple.com/us/app/t3-code-remote-claude-more/id6787819824) or [Google Play](https://play.google.com/store/apps/details?id=com.t3tools.t3code). Then follow [remote access](./docs/user/remote-access.md) to connect it to your computer.
+```sh
+vp run dev        # or: pnpm run dev
+```
 
-### Sign in to an agent
+Open the pairing URL printed in your terminal (the bare origin won't authenticate a fresh browser session).
 
-T3 Code needs one agent that is installed and signed in. For example, install [Claude Code](https://claude.com/product/claude-code) and run `claude auth login`, or install [Codex CLI](https://developers.openai.com/codex/cli) and run `codex login`.
+**Desktop App (Electron):**
 
-[Provider setup](./docs/user/install.md#providers) has the steps for each agent. [Install T3 Code](./docs/user/install.md) covers nightly builds, AppImage, WSL, and NixOS.
+```sh
+vp run dev:desktop    # or: pnpm run dev:desktop
+```
 
-## "Wait, what are you selling me?"
+**Share over Tailscale (access from phone or another machine):**
 
-Nothing. We built T3 Code because we wanted the best possible development experience with agents. We were inspired by existing solutions like the Codex desktop app, Conductor, Claude Desktop and Cursor Glass, but none met our bar.
+```sh
+vp run dev --share
+```
 
-We wanted something performant, remote-ready, and truly open. If we ever go the wrong direction, we want you to have everything you need to fork the source code and build the tool that you want, under your own name and branding.
+### 4. Build Desktop Installers (Optional)
 
-## Documentation
+Unsigned local desktop artifacts output to `release/`:
 
-- [Install and first run](./docs/user/install.md)
-- [Remote access from a phone or another machine](./docs/user/remote-access.md)
-- [Permission modes](./docs/user/permission-modes.md)
-- [Source control](./docs/user/source-control.md)
-- [Connect outside agents over MCP](./docs/user/outside-agents.md)
-- [FAQ](./docs/user/faq.md)
+```sh
+vp run dist:desktop:dmg      # macOS
+vp run dist:desktop:linux    # Linux AppImage
+vp run dist:desktop:win      # Windows NSIS
+```
 
-[All docs](./docs/README.md) has the full list.
+## Running on a Remote VPS
 
-## Contributing
+To spin up a dedicated Ubuntu 24.04 VPS (Hetzner, DigitalOcean, Vultr, Linode, AWS EC2, etc.) and steer agents remotely:
 
-We have limited review capacity. Small, focused fixes are the most likely to be merged. Features need an approved discussion first.
+```sh
+curl -fsSL https://raw.githubusercontent.com/jholiga/jode/main/scripts/vps-bootstrap.sh | bash
+```
 
-- Read [CONTRIBUTING.md](./CONTRIBUTING.md) before you report a bug or open a pull request.
-- Put feature requests in [Ideas](https://github.com/pingdotgg/t3code/discussions/categories/ideas).
-- Build from source with the [development runbook](./docs/operations/00_development.md#first-checkout). The [architecture overview](./docs/internals/01_architecture.md) explains how it works.
-- Get help in [Discord](https://discord.gg/jn4EGJjrvv).
+See [`docs/user/remote-vps.md`](./docs/user/remote-vps.md) for provider recommendations, SSH setup, Tailscale HTTPS, and thread handoff.
+
+## Syncing With Upstream
+
+```sh
+git remote add upstream https://github.com/pingdotgg/t3code.git   # one-time
+git fetch upstream main
+git merge upstream/main
+```
 
 ## License
 
-The source code in this repository is licensed under the [MIT License](./LICENSE).
-
-## Trademarks and forks
-
-The MIT license applies **only to the source code**. It does not grant any rights to T3 Tools, Inc.'s trademarks, branding, or trade dress, including the **T3 Code** name, wordmark, logos, and application icons.
-
-If you fork, redistribute, or build on T3 Code's source code:
-
-- **Use your own branding.** Replace the T3 Code name, wordmark, logos, and application icons in any public fork, redistributed build, website, package, or app store listing.
-- **Be explicitly clear that your project is unofficial.** Do not use the T3 Code name, wordmark, logo, or branding in your own projects without making it unmistakably clear that your project is unofficial and not affiliated with or endorsed by T3 Tools, Inc.
-
-Using our name, wordmark, logo, or branding in a way that suggests official status or affiliation is trademark infringement and unlawful. **Any project indicating or implying that it is an official version of T3 Code when it is not will be pursued to the full extent of the law.**
-
-See [TRADEMARK.md](./TRADEMARK.md) for the full trademark and branding policy.
+MIT License — see [LICENSE](./LICENSE).
